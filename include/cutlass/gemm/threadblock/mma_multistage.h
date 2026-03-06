@@ -357,6 +357,15 @@ public:
     }
   }
 
+  __device__ __forceinline__ void gpu_sleep(unsigned long long cycles) {
+    unsigned long long start = clock64();
+    while(clock64() - start < cycles) {
+      asm volatile("");
+    }
+    // Prevent the compiler from optimizing away the loop entirely.
+    asm volatile("" ::: "memory");
+}
+
   /// GEMM prologue.  Bootstrap the global->shared memory pipeline by fetching
   /// the global fragments needed by the first kStages-1 threadblock mainloop iterations
   CUTLASS_DEVICE
@@ -429,6 +438,8 @@ public:
 
       // Move to the next write stage
       advance_smem_write_stage(iterator_A, iterator_B);
+
+      gpu_sleep(1000);
 
       // Defines the boundary of a stage of cp.async.
       cutlass::arch::cp_async_fence();
