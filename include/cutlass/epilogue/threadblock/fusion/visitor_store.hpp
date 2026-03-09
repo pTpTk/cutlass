@@ -136,11 +136,21 @@ struct VisitorAuxStore{
       return frg_input;
     }
 
+    __device__ __forceinline__ void gpu_sleep(unsigned long long cycles) {
+      unsigned long long start = clock64();
+      while(clock64() - start < cycles) {
+        asm volatile("");
+      }
+      // Prevent the compiler from optimizing away the loop entirely.
+      asm volatile("" ::: "memory");
+    }
+    
     CUTLASS_DEVICE void
     end_step(int step_idx) {
       auto src_v = filter(tC_rAux);
       auto coord_v = filter(tC_cAux(_,_,_,step_idx));
       auto dst_v = filter(tC_gAux(_,_,_,step_idx));
+      gpu_sleep(1000);
       CUTLASS_PRAGMA_UNROLL
       for (int i = 0; i < size(src_v); ++i) {
         bool guard = elem_less(coord_v(i), problem_shape);
