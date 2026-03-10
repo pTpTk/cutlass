@@ -587,6 +587,8 @@ public:
           group_start_iteration_A,
           group_start_iteration_B);
 
+        gpu_sleep(1000);
+
         // Inserts a memory fence between stages of cp.async instructions.
         cutlass::arch::cp_async_fence();
 
