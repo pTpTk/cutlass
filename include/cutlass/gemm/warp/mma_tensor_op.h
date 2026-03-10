@@ -303,11 +303,13 @@ public:
 
       
     if (kVerticalVisit) {
-      CUTLASS_PRAGMA_UNROLL
-      for (int n = 0; n < MmaIterations::kColumn; ++n) {
+      int n = 0;
+      int m = 0;
+      // CUTLASS_PRAGMA_UNROLL
+      // for (int n = 0; n < MmaIterations::kColumn; ++n) {
 
-        CUTLASS_PRAGMA_UNROLL
-        for (int m = 0; m < MmaIterations::kRow; ++m) {
+      //   CUTLASS_PRAGMA_UNROLL
+      //   for (int m = 0; m < MmaIterations::kRow; ++m) {
 
           int m_serpentine = ((n % 2) ? (MmaIterations::kRow - 1 - m) : m);
 
@@ -324,8 +326,8 @@ public:
               ptr_B[n],
               ptr_D[m_serpentine + n * MmaIterations::kRow]);
           }
-        }
-      }
+      //   }
+      // }
     } else {
       CUTLASS_PRAGMA_UNROLL
       for (int m = 0; m < MmaIterations::kRow; ++m) {
